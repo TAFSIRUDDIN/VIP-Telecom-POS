@@ -119,7 +119,7 @@ input::placeholder{color:#aaa}
     <svg viewBox="0 0 24 24"><rect x="3" y="3" width="4" height="18" rx="1"/><rect x="9" y="3" width="2" height="18" rx="1"/><rect x="13" y="3" width="4" height="18" rx="1"/><rect x="19" y="3" width="2" height="18" rx="1"/></svg>
   </div>
   <div>
-    <h1>VIP Telecom</h1>
+    <h1>Barcode → Google Sheets</h1>
     <p>Scan products &amp; log instantly</p>
   </div>
 </header>
@@ -177,6 +177,10 @@ input::placeholder{color:#aaa}
       <div class="field full">
         <label>Product name <span class="opt-label">(optional)</span></label>
         <input type="text" id="productName" placeholder="e.g. Nescafé Gold 200g"/>
+      </div>
+      <div class="field full">
+        <label>Customer name <span class="opt-label">(optional)</span></label>
+        <input type="text" id="customerName" placeholder="e.g. Rahim Uddin"/>
       </div>
       <div class="field">
         <label>Date</label>
@@ -362,6 +366,7 @@ async function submitEntry(){
 
   const barcode = document.getElementById('barcodeInput').value.trim();
   const product = document.getElementById('productName').value.trim();
+  const customer = document.getElementById('customerName').value.trim();
   const date = document.getElementById('entryDate').value;
   const time = document.getElementById('entryTime').value;
   const qty = parseFloat(document.getElementById('quantity').value)||0;
@@ -375,7 +380,7 @@ async function submitEntry(){
   btn.disabled = true;
   btn.innerHTML = '⏳ Sending…';
 
-  const payload = {barcode, product, date, time, qty, unitPrice:unitPrice.toFixed(2), total:total.toFixed(2)};
+  const payload = {barcode, product, customer, date, time, qty, unitPrice:unitPrice.toFixed(2), total:total.toFixed(2)};
   let status = 'sent';
   try{
     await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
@@ -391,6 +396,7 @@ async function submitEntry(){
   if(status==='sent'){
     document.getElementById('barcodeInput').value = '';
     document.getElementById('productName').value = '';
+    document.getElementById('customerName').value = '';
     document.getElementById('detBar').style.display = 'none';
     document.getElementById('quantity').value = '1';
     document.getElementById('unitPrice').value = '';
@@ -414,7 +420,7 @@ function renderLog(){
     <div class="log-item">
       <div class="log-l">
         <div class="log-bc">${e.barcode}</div>
-        <div class="log-pr">${e.product||'—'}</div>
+        <div class="log-pr">${e.product||'—'} ${e.customer ? '· 👤 '+e.customer : ''}</div>
         <div class="log-mt">${e.date} · ${e.time} · qty ${e.qty} · ৳${e.unitPrice} each</div>
       </div>
       <div class="log-r">
